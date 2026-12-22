@@ -1,0 +1,20 @@
+apiVersion: kueue.x-k8s.io/v1alpha1
+kind: PreemptionConfig
+metadata:
+  name: size-preemption
+spec:
+  rules:
+  - name: preempt-smaller-jobs
+    activationPolicy:
+      trigger: Always
+    candidateSelectors:
+    - scope: WithinClusterQueue
+      numericLabels:
+      # This is the key of the attribute we are expecting our jobs to have.
+      # When this attribute it present in the submitted Job, Kueue will
+      # remember to include it in the Job's corresponding Workload object.
+      # The stored attribute's values are then used in combination with
+      # the defined comparison logic to carry about preemption decisions.
+      - key: "example.com/job-size"
+        comparison: LessThan
+        # Notice that there is no fallbackValue.

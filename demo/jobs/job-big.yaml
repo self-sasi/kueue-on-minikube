@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: job-big
+  namespace: default
+  labels:
+    kueue.x-k8s.io/queue-name: lq
+    # Large job-size.
+    example.com/job-size: "5"
+spec:
+  suspend: true
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: worker
+        image: busybox
+        command: ["sleep", "600"]
+        resources:
+          requests:
+            # Request for all the CPU in the cluster queue.
+            cpu: "200m"
